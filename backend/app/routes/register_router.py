@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, status, Depends
 from sqlalchemy.orm import Session
 
+from auth.password import hash_password
 from db.db_connection import get_db_session as get_db
 from models.user_model import User
 from schemas.LoginRequest_schema import LoginRequest
@@ -21,7 +22,7 @@ def register(request: LoginRequest, db: Session = Depends(get_db)):
     
     new_user = User(
         username=request.username,
-        password=request.password
+        password=hash_password(request.password)
     )
     
     db.add(new_user)

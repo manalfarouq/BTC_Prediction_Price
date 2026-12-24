@@ -48,7 +48,7 @@ docker compose up -d --build
 
 Airflow répond sur `http://localhost:8080` et l'API sur `http://localhost:8000/docs`. Airflow s'ouvre avec l'utilisateur `admin` et `AIRFLOW_ADMIN_PASSWORD`. Tous les mots de passe viennent de `.env` ; Docker Compose refuse de démarrer s'il en manque un.
 
-Les mots de passe PostgreSQL ne sont lus qu'à la création du volume. Pour les changer ensuite, utiliser `ALTER USER`, ou repartir d'une base vide avec `docker compose down -v` (efface les données).
+Les mots de passe PostgreSQL ne sont lus qu'à la création du volume. Pour les changer ensuite, utiliser `ALTER USER`, ou repartir d'une base vide avec `docker compose down -v` (efface les données). Un volume créé avant le 24 décembre 2026 contient aussi une ancienne version de la table `silver_data_test`, que le pipeline ne peut pas remplir : le recréer.
 
 ## API
 
@@ -58,13 +58,12 @@ Les mots de passe PostgreSQL ne sont lus qu'à la création du volume. Pour les 
 | `POST /predict/` | prix estimé dix minutes plus tard, à partir des huit variables |
 | `POST /Analys/` | prix de clôture moyen par heure |
 | `GET /Analys/daily_volume` | volume échangé par jour |
-| `GET /users/me` | liste des comptes |
+| `GET /users/me` | compte connecté |
 
-`/predict/` et `/Analys` demandent l'en-tête `Authorization: Bearer <jeton>`.
+`/predict/`, `/Analys` et `/users/me` demandent l'en-tête `Authorization: Bearer <jeton>`.
 
 ## Limites
 
 - Chaque passage de l'ETL ne lit que 15 minutes : pour les 10 dernières, le prix futur est inconnu et il est remplacé par une moyenne. Le réentraînement automatique apprend donc sur des cibles en partie artificielles.
 - L'API utilise le modèle enregistré par le notebook, pas celui que le DAG réentraîne.
-- Les mots de passe sont enregistrés en clair et `/users/me` ne demande pas de jeton : à corriger avant tout usage réel.
 - Pas de tests automatisés.
