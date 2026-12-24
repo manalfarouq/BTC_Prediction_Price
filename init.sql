@@ -2,8 +2,9 @@
 -- INIT.SQL - Initialisation de la base de données Bitcoin Prediction
 -- ============================================================================
 
--- Créer l'utilisateur pour l'API
-CREATE USER btc_user WITH PASSWORD 'manal.2480';
+-- Créer l'utilisateur pour l'API ; son mot de passe vient de la variable DB_PASSWORD (.env)
+\set db_password `printf '%s' "$DB_PASSWORD"`
+CREATE USER btc_user WITH PASSWORD :'db_password';
 
 -- Donner accès à la base airflow (partagée)
 GRANT ALL PRIVILEGES ON DATABASE airflow TO btc_user;

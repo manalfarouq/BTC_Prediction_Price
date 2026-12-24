@@ -1,5 +1,7 @@
 /venv/
 .env
+.env.*
+!.env.example
 .history/
 .ipynb_checkpoints/
 __pycache__/

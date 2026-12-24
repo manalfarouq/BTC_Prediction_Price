@@ -93,8 +93,6 @@ def etl_taskflow():
             "driver": "org.postgresql.Driver"
         }
 
-        print(connection_properties)
-
         df_load = spark.read.parquet(silver_path)
 
         df_load.write.jdbc(url=jdbc_url, table="silver_data_test", mode="append", properties=connection_properties)

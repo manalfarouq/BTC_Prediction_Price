@@ -23,8 +23,6 @@ def get_db_connection():
 
 # Pour SQLAlchemy
 DATABASE_URL = settings.DATABASE_URL
-# Debug: Afficher l'URL de la base de données
-print("Database URL:", DATABASE_URL, 20*"-")
 
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine) 

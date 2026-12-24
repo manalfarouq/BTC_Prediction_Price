@@ -42,11 +42,13 @@ Prérequis : Docker et 4 Go de mémoire. Aucune clé Binance n'est nécessaire.
 ```bash
 git clone https://github.com/manalfarouq/BTC_Prediction_Price.git
 cd BTC_Prediction_Price
-cp .env.example .env        # renseigner la base et la clé JWT
+cp .env.example .env        # remplir les mots de passe et la clé JWT
 docker compose up -d --build
 ```
 
-Airflow répond sur `http://localhost:8080` et l'API sur `http://localhost:8000/docs`. L'utilisateur et le mot de passe de `.env` doivent correspondre à ceux de `init.sql`, et `DB_NAME` doit valoir `airflow`.
+Airflow répond sur `http://localhost:8080` et l'API sur `http://localhost:8000/docs`. Airflow s'ouvre avec l'utilisateur `admin` et `AIRFLOW_ADMIN_PASSWORD`. Tous les mots de passe viennent de `.env` ; Docker Compose refuse de démarrer s'il en manque un.
+
+Les mots de passe PostgreSQL ne sont lus qu'à la création du volume. Pour les changer ensuite, utiliser `ALTER USER`, ou repartir d'une base vide avec `docker compose down -v` (efface les données).
 
 ## API
 

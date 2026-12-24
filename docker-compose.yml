@@ -5,8 +5,9 @@ services:
     container_name: postgres
     environment:
       POSTGRES_USER: airflow
-      POSTGRES_PASSWORD: airflow
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD:?à définir dans .env}
       POSTGRES_DB: airflow
+      DB_PASSWORD: ${DB_PASSWORD:?à définir dans .env}   # lu par init.sql
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "airflow"]
       interval: 5s
@@ -26,7 +27,7 @@ services:
       - .env
     environment:
       DATABASE_URL: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@postgres:${DB_PORT}/${DB_NAME}
-      JWT_SECRET_KEY: ${SK}
+      JWT_SECRET_KEY: ${SK:?à définir dans .env}
       JWT_ALGORITHM: ${ALG}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES}
       JAVA_HOME: /usr/lib/jvm/java-21-openjdk-amd64
@@ -49,7 +50,8 @@ services:
           condition: service_healthy
       environment:
         AIRFLOW__CORE__EXECUTOR: LocalExecutor
-        AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+        AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD}@postgres/airflow
+        AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?à définir dans .env}
       volumes:
         - ./airflow/init_airflow.sh:/init_airflow.sh
       entrypoint: ["/bin/bash","/init_airflow.sh"]
@@ -63,10 +65,10 @@ services:
       environment:
         database: airflow
         user: airflow
-        password: airflow
+        password: ${AIRFLOW_DB_PASSWORD}
         host: postgres
         port: 5432
-        AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+        AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD}@postgres/airflow
       volumes:
         - ./airflow/dags:/opt/airflow/dags
         - ./airflow/logs:/opt/airflow/logs
