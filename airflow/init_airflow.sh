@@ -2,7 +2,7 @@ airflow db init
 
 airflow users create \
     --username admin \
-    --password admin \
+    --password "$AIRFLOW_ADMIN_PASSWORD" \
     --firstname Admin \
     --lastname User \
     --role Admin \
