@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, status, Depends
 from datetime import timedelta
 from sqlalchemy.orm import Session
 
+from auth.password import hash_password, is_hashed, verify_password
 from auth.token_auth import create_access_token
 from core.config import settings
 from db.db_connection import get_db_session as get_db
@@ -17,12 +18,16 @@ router = APIRouter(prefix="/auth", tags=["Login"])
 def login(request: LoginRequest, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.username == request.username).first()
 
-    if not user or user.password != request.password:
+    if not user or not verify_password(request.password, user.password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Nom d'utilisateur ou mot de passe incorrect",
             headers={"WWW-Authenticate": "Bearer"}
         )
+
+    if not is_hashed(user.password):
+        user.password = hash_password(request.password)
+        db.commit()
 
     access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
